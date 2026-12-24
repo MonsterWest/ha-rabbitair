@@ -1,0 +1,28 @@
+{
+  "domain": "rabbitair",
+  "name": "Rabbit Air",
+  "after_dependencies": [
+    "zeroconf"
+  ],
+  "categories": [
+    "climate.air_purifiers_humidifiers"
+  ],
+  "codeowners": [
+    "@MonsterWest"
+  ],
+  "config_flow": true,
+  "connectivity": [
+    "network"
+  ],
+  "documentation": "https://github.com/MonsterWest/ha-rabbitair",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/MonsterWest/ha-rabbitair/issues",
+  "requirements": [
+    "python-rabbitair==0.0.8"
+  ],
+  "version": "2026.12.3.1",
+  "zeroconf": [
+    "_rabbitair._udp.local."
+  ]
+}
