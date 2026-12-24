@@ -11,7 +11,7 @@ from homeassistant.loader import async_get_integration
 
 MAC = "d4:8a:fc:00:00:01"
 BASE = {"model": 3, "firmware": [1, 0, 0, 7], "power": True, "mode": 0, "speed": 1,
-        "quality": 4, "v": "2.4.4", "tag_uid": [1, 2, 3], "pm_sensor": [3, 1]}
+        "quality": 4, "v": "2.4.4", "tag_uid": [1, 2, 3], "pm_sensor": [3, 5, 8]}
 pytestmark = pytest.mark.usefixtures("mock_async_zeroconf", "enable_custom_integrations")
 
 
@@ -23,8 +23,9 @@ def _entry(hass):
 
 
 @pytest.mark.parametrize(("extra", "expected"), [
-    ({"filter_life": 394200, "filter_timer": 525600}, "75.0"),
-    ({"filter_life": 0, "filter_timer": 525600}, "0.0"),
+    ({"filter_life": 394200, "filter_timer": 525600}, "75"),
+    ({"filter_life": 0, "filter_timer": 525600}, "0"),
+    ({"filter_life": 87703, "filter_timer": 525600}, "16"),
     ({}, None),
     ({"filter_life": 100}, None),
 ])
@@ -43,10 +44,11 @@ async def test_copy(hass, extra, expected) -> None:
         assert reg.async_get("sensor.rabbit_air_air_quality").unique_id == f"{MAC}_air_quality"
         state = hass.states.get("sensor.rabbit_air_filter_life")
         assert (state.state if state else None) == expected
+        assert [hass.states.get(f"sensor.rabbit_air_{k}").state for k in ("pm1", "pm2_5", "pm10")] == ["3", "5", "8"]
 
         from custom_components.rabbitair.diagnostics import async_get_config_entry_diagnostics
         diag = await async_get_config_entry_diagnostics(hass, entry)
-        assert diag["state"]["pm_sensor"] == [3, 1]
+        assert diag["state"]["pm_sensor"] == [3, 5, 8]
         assert diag["state"]["tag_uid"] == "**REDACTED**"
         assert "0" * 32 not in str(diag)
 

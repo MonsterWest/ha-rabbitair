@@ -21,7 +21,7 @@
   "requirements": [
     "python-rabbitair==0.0.8"
   ],
-  "version": "2026.12.3.1",
+  "version": "2026.12.3.2",
   "zeroconf": [
     "_rabbitair._udp.local."
   ]

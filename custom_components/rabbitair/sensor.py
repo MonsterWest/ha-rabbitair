@@ -12,7 +12,11 @@ from homeassistant.components.sensor import (
     SensorEntityDescription,
     SensorStateClass,
 )
-from homeassistant.const import PERCENTAGE, EntityCategory
+from homeassistant.const import (
+    CONCENTRATION_MICROGRAMS_PER_CUBIC_METER,
+    PERCENTAGE,
+    EntityCategory,
+)
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.typing import StateType
@@ -30,10 +34,17 @@ AIR_QUALITY_OPTIONS = [quality.name.lower() for quality in Quality]
 
 
 def _filter_life_value(state: State) -> StateType:
-    """Return the remaining filter life as a percentage of its nominal life."""
+    """Return the remaining filter life, rounded down like in the Rabbit Air app."""
     if state.filter_life is None or not state.filter_timer:
         return None
-    return state.filter_life / state.filter_timer * 100
+    return state.filter_life * 100 // state.filter_timer
+
+
+def _pm_value(state: State, index: int) -> StateType:
+    """Return a particle reading; the device lists PM1, PM2.5 and PM10 in order."""
+    if state.pm_sensor is None or len(state.pm_sensor) != 3:
+        return None
+    return state.pm_sensor[index]
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -57,8 +68,28 @@ SENSORS: tuple[RabbitAirSensorEntityDescription, ...] = (
         entity_category=EntityCategory.DIAGNOSTIC,
         native_unit_of_measurement=PERCENTAGE,
         state_class=SensorStateClass.MEASUREMENT,
-        suggested_display_precision=0,
         value_fn=_filter_life_value,
+    ),
+    RabbitAirSensorEntityDescription(
+        key="pm1",
+        device_class=SensorDeviceClass.PM1,
+        native_unit_of_measurement=CONCENTRATION_MICROGRAMS_PER_CUBIC_METER,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda state: _pm_value(state, 0),
+    ),
+    RabbitAirSensorEntityDescription(
+        key="pm25",
+        device_class=SensorDeviceClass.PM25,
+        native_unit_of_measurement=CONCENTRATION_MICROGRAMS_PER_CUBIC_METER,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda state: _pm_value(state, 1),
+    ),
+    RabbitAirSensorEntityDescription(
+        key="pm10",
+        device_class=SensorDeviceClass.PM10,
+        native_unit_of_measurement=CONCENTRATION_MICROGRAMS_PER_CUBIC_METER,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda state: _pm_value(state, 2),
     ),
 )
 
